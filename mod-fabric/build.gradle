@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def targetMc = project.findProperty('mcVersion') ?: '26.3'
+def versionPropsFile = file("versions/${targetMc}.properties")
+if (!versionPropsFile.exists()) {
+    throw new GradleException("Unsupported mcVersion '${targetMc}'. Expected ${versionPropsFile}")
+}
+def versionProps = new Properties()
+versionPropsFile.withInputStream { versionProps.load(it) }
+
+def mcVersionValue = versionProps.getProperty('minecraft_version')
+def loaderVersionValue = versionProps.getProperty('loader_version')
+def fabricApiVersionValue = versionProps.getProperty('fabric_api_version')
+def mcDepRangeValue = versionProps.getProperty('minecraft_dependency_range')
+
+base {
+    archivesName = "discordgate-fabric-${mcVersionValue}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersionValue}"
+    implementation "net.fabricmc:fabric-loader:${loaderVersionValue}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersionValue}"
+
+    implementation project(':core')
+    include project(':core')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcDepRange', mcDepRangeValue
+    inputs.property 'loaderVersion', loaderVersionValue
+
+    filesMatching('fabric.mod.json') {
+        expand(
+                version: project.version,
+                minecraft_dependency_range: mcDepRangeValue,
+                loader_version: loaderVersionValue
+        )
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

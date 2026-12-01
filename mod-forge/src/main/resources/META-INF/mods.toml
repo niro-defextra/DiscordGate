@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="MIT"
+
+[[mods]]
+modId="discordgate"
+version="${version}"
+displayName="DiscordGate"
+description='''Server-side authentication gate linking Minecraft usernames to Discord accounts via OAuth2.'''
+
+[[mixins]]
+config="discordgate.mixins.json"
+
+[[dependencies.discordgate]]
+modId="forge"
+mandatory=true
+versionRange="[66,)"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.discordgate]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.3,26.4)"
+ordering="NONE"
+side="SERVER"

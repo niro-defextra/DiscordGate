@@ -1,0 +1,50 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+def mcVersionValue = '26.3'
+
+base {
+    archivesName = "discordgate-neoforge-${mcVersionValue}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+neoForge {
+    version = '26.3.0.118'
+
+    mods {
+        discordgate {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    implementation project(':core')
+    jarJar(project(':core'))
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(version: project.version)
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

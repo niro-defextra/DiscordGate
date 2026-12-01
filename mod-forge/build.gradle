@@ -1,0 +1,60 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '7.0.41'
+}
+
+def mcVersionValue = '26.3'
+def forgeVersionValue = '66.1.9'
+
+base {
+    archivesName = "discordgate-forge-${mcVersionValue}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+minecraft {
+    mappings channel: 'official', version: mcVersionValue
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${mcVersionValue}-${forgeVersionValue}")
+    implementation project(':core')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand(version: project.version)
+    }
+}
+
+jar {
+    dependsOn project(':core').tasks.named('classes')
+    from(project(':core').sourceSets.main.output)
+    manifest {
+        attributes([
+                'MixinConfigs': 'discordgate.mixins.json'
+        ])
+    }
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

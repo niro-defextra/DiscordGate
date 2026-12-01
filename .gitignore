@@ -1,0 +1,35 @@
+# Node / web
+node_modules/
+web/dist/
+web/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# Java / Gradle / Minecraft
+.gradle/
+build/
+**/build/
+out/
+run/
+**/run/
+mc-test-server/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+hs_err_pid*.log
+
+# Tooling / IDE / OS
+.impeccable/
+tmp/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

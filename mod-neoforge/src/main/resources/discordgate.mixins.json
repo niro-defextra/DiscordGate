@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.discordgate.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": [
+    "PlayerListMixin",
+    "ServerLoginPacketListenerImplMixin",
+    "ServerConfigurationPacketListenerImplMixin",
+    "ServerGamePacketListenerImplMixin",
+    "EntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
