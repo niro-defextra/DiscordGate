@@ -8,7 +8,6 @@
     return h >>> 0;
   }
 
-  // Deterministic 8x8 pixel-art Minecraft-style face badge generated locally (no external requests)
   function createPixelHeadSvg(username, size = 18) {
     const svgNS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNS, "svg");

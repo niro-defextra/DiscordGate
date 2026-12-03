@@ -13,7 +13,6 @@
     if (errorBox) errorBox.classList.add("hidden");
   }
 
-  // Auto-uppercase + automatic XXXX-YYYY hyphen formatting for 8-character codes
   function formatEightCharCode(raw) {
     const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     if (clean.length > 4) {
@@ -102,7 +101,6 @@
       await runPreview();
     });
 
-    // Auto-preview if opened via clickable /verify?code=XXXX-YYYY link
     const cleanLen = codeInput.value.replace(/[^A-Za-z0-9]/g, "").length;
     if (cleanLen === 8) {
       runPreview();
@@ -145,7 +143,6 @@
       successPanel.appendChild(actionWrap);
       successPanel.classList.remove("hidden");
 
-      // Hide Verify nav item now that account is verified with nothing pending
       const navVerify = document.querySelector('.site-nav a[href="/verify"]');
       if (navVerify) navVerify.remove();
     });

@@ -246,7 +246,7 @@ public final class SessionManager {
         if (session == null || !session.isFrozen()) {
             return;
         }
-        // Keep session in byPlayerUuid (isQuarantined == true) until disconnect save() finishes!
+        // Keep UUID entry until disconnect so PlayerList.save() stays blocked.
         session.markDeniedDisconnecting();
         byUsernameLower.remove(session.usernameLower(), session);
         byConnectionSessionId.remove(session.connectionSessionId(), session);

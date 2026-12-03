@@ -115,7 +115,6 @@ public final class QrCodeEncoder {
         byte[] canvas = new byte[128 * 128];
         Arrays.fill(canvas, TOKEN_PARCHMENT);
 
-        // Outer border & subtle emerald corner accents
         for (int y = 0; y < 128; y++) {
             for (int x = 0; x < 128; x++) {
                 if (x < 3 || x >= 125 || y < 3 || y >= 125) {
@@ -127,7 +126,6 @@ public final class QrCodeEncoder {
             }
         }
 
-        // Top banner: Shield icon + "SCAN TO VERIFY"
         drawShield(canvas, 9, 7);
         drawPixelText(canvas, 22, 8, "SCAN TO VERIFY", TOKEN_BLACK);
 
@@ -141,7 +139,6 @@ public final class QrCodeEncoder {
         int cardX = (128 - cardSize) / 2;
         int cardY = 21 + Math.max(0, (102 - cardSize) / 2);
 
-        // White quiet zone card with crisp dark outline
         fillRect(canvas, cardX - 1, cardY - 1, cardSize + 2, cardSize + 2, TOKEN_BLACK);
         fillRect(canvas, cardX, cardY, cardSize, cardSize, TOKEN_WHITE);
 
@@ -266,18 +263,15 @@ public final class QrCodeEncoder {
     }
 
     private static void drawFunctionPatterns(int version, int size, boolean[][] modules, boolean[][] isFunction) {
-        // Timing patterns
         for (int i = 0; i < size; i++) {
             setFunctionModule(modules, isFunction, 6, i, i % 2 == 0);
             setFunctionModule(modules, isFunction, i, 6, i % 2 == 0);
         }
 
-        // Finder patterns + separators
         drawFinderPattern(size, modules, isFunction, 3, 3);
         drawFinderPattern(size, modules, isFunction, size - 4, 3);
         drawFinderPattern(size, modules, isFunction, 3, size - 4);
 
-        // Alignment patterns
         int[] align = ALIGNMENT_POSITIONS[version];
         for (int i = 0; i < align.length; i++) {
             for (int j = 0; j < align.length; j++) {
@@ -290,7 +284,6 @@ public final class QrCodeEncoder {
             }
         }
 
-        // Format info reservation + dark module
         drawFormatBits(size, modules, isFunction, 0);
         setFunctionModule(modules, isFunction, 8, size - 8, true);
 
@@ -411,7 +404,6 @@ public final class QrCodeEncoder {
 
     private static int computePenalty(int size, boolean[][] modules) {
         int penalty = 0;
-        // Horizontal and vertical runs >= 5
         for (int y = 0; y < size; y++) {
             boolean runColor = false;
             int runLen = 0;
@@ -448,7 +440,6 @@ public final class QrCodeEncoder {
                 penalty += runLen - 2;
             }
         }
-        // 2x2 blocks
         for (int y = 0; y < size - 1; y++) {
             for (int x = 0; x < size - 1; x++) {
                 boolean c = modules[y][x];
@@ -457,7 +448,6 @@ public final class QrCodeEncoder {
                 }
             }
         }
-        // Balance penalty
         int darkCount = 0;
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {

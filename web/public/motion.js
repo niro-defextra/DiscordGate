@@ -73,7 +73,6 @@
   btnFrozen.addEventListener("click", () => applyState("frozen", true));
   btnSealed.addEventListener("click", () => applyState("sealed", true));
 
-  // Initial subtle non-hiding GSAP entrance: everything starts visible at rest
   if (gsap && !reducedQuery.matches) {
     gsap.from(".gate-image", {
       scale: 0.985,

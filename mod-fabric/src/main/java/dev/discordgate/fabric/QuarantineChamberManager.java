@@ -246,7 +246,6 @@ public final class QuarantineChamberManager {
             }
         }
         if (verified && tickCounter % 2 == 0) {
-            // Dual-helix emerald + star vortex spiraling up inside the Obsidian Portal
             double angle = tickCounter * 0.35;
             double progress = (tickCounter % 36) / 36.0;
             double cy = b.floorY() + 2.0 + progress * 4.4;
@@ -259,7 +258,6 @@ public final class QuarantineChamberManager {
                     cx - Math.cos(angle) * r, cy, cz - Math.sin(angle) * 0.35, 1, 0.0, 0.0, 0.0, 0.0);
         }
         if (verified && tickCounter % 6 == 0) {
-            // Directional emerald runway pulse guiding the player forward into the portal
             double stepZ = b.originZ() + 14.0 - ((tickCounter / 6) % 8);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     b.originX() + 10.0, b.floorY() + 1.15, stepZ,
@@ -436,7 +434,6 @@ public final class QuarantineChamberManager {
             }
         }
 
-        // 20x20 Deepslate, Gilded Blackstone, Crying Obsidian & Sea Lantern courtyard floor
         for (int dx = 0; dx < SIZE; dx++) {
             for (int dz = 0; dz < SIZE; dz++) {
                 boolean outerRim = dx == 0 || dx == SIZE - 1 || dz == 0 || dz == SIZE - 1;
@@ -466,7 +463,6 @@ public final class QuarantineChamberManager {
             }
         }
 
-        // Twin Emerald Beacons on the two North corners (2, 2) and (17, 2) with 3x3 Iron bases underneath
         int[][] beaconCoords = {{2, 2}, {17, 2}};
         BlockState ironBase = Blocks.IRON_BLOCK.defaultBlockState();
         BlockState beaconBlock = Blocks.BEACON.defaultBlockState();
@@ -481,7 +477,6 @@ public final class QuarantineChamberManager {
             level.setBlock(pos.set(ox + bc[0], fy + 1, oz + bc[1]), limeTint, Block.UPDATE_CLIENTS);
         }
 
-        // Stepped Deepslate Brick Parapet Walls (dy = 1) + Invisible Barrier above (dy = 2..5)
         BlockState wall = Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState();
         BlockState slab = Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();
         BlockState gilded = Blocks.GILDED_BLACKSTONE.defaultBlockState();
@@ -503,7 +498,6 @@ public final class QuarantineChamberManager {
             }
         }
 
-        // South corner sanctuary towers topped with warm lanterns (North corners hold Beacons)
         int[][] southCorners = {{2, 17}, {17, 17}};
         for (int[] c : southCorners) {
             for (int dy = 1; dy <= 3; dy++) {
@@ -513,7 +507,6 @@ public final class QuarantineChamberManager {
             level.setBlock(pos.set(ox + c[0], fy + 4, oz + c[1]), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
 
-        // Raised Deepslate Altar Dais in front of the Gate
         BlockState stairsNorth = Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.NORTH);
         BlockState polished = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -526,7 +519,6 @@ public final class QuarantineChamberManager {
             }
         }
 
-        // Monumental Obsidian Gate Archway on North dais (z = 4, x = 7..12, y = fy+2 .. fy+7)
         BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
         BlockState limeGlass = Blocks.STAINED_GLASS_PANE.lime().defaultBlockState();
         BlockState greenGlass = Blocks.STAINED_GLASS_PANE.green().defaultBlockState();
@@ -543,7 +535,6 @@ public final class QuarantineChamberManager {
             }
         }
 
-        // Flanking Deepslate Pillars with Gilded bases, Iron Chains & Hanging Soul Lanterns
         BlockState bricks = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
         BlockState chain = Blocks.IRON_CHAIN.defaultBlockState();
         BlockState hangingSoul = Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
@@ -560,7 +551,6 @@ public final class QuarantineChamberManager {
             level.setBlock(pos.set(ox + hangX, fy + 4, oz + 4), hangingSoul, Block.UPDATE_CLIENTS);
         }
 
-        // Two distant decorative floating ruin islands outside the barrier in the starry sky
         buildFloatingRuinIsland(level, ox - 5, fy + 2, oz - 16);
         buildFloatingRuinIsland(level, ox + 22, fy + 5, oz - 18);
     }

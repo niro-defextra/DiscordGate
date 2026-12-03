@@ -73,7 +73,6 @@
     return data;
   }
 
-  // Tab switching
   const tabBtns = document.querySelectorAll(".tab-btn");
   const tabPanels = document.querySelectorAll(".admin-tab-panel");
   for (const btn of tabBtns) {
@@ -87,7 +86,6 @@
   async function refreshOverview() {
     const data = await api("/api/v1/admin/overview");
 
-    // Online servers & players
     const onlineEl = document.getElementById("admin-online-list");
     onlineEl.textContent = "";
     if (!data.onlineServers || data.onlineServers.length === 0) {

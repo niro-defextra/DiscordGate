@@ -415,7 +415,7 @@ public final class FreezeController {
 
         player.connection.send(new ClientboundClearTitlesPacket(true));
         player.sendSystemMessage(Component.empty(), true);
-        // Clear ephemeral QR Verification Map before loading real saved data (or spawning fresh)
+        // Drop temporary QR map before restoring saved inventory.
         player.getInventory().clearContent();
         player.setInvisible(false);
         player.setNoGravity(false);
@@ -491,7 +491,6 @@ public final class FreezeController {
         player.resetFallDistance();
         player.setDeltaMovement(Vec3.ZERO);
 
-        // Brief cinematic dark-fade transition when stepping out of the Obsidian Portal
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 24, 0, true, false));
 
         SessionManager manager = DiscordGateFabricMod.sessionManager();
