@@ -4,12 +4,26 @@
 
 # DiscordGate
 
-Server-side Minecraft authentication gate for `online-mode=false` Fabric servers. Permanently binds one Minecraft username to one Discord account via **Discord OAuth2 (PKCE S256)**—with zero client mods and zero Discord bots required.
+Server-side Minecraft authentication gate for `online-mode=false` **Fabric**, **NeoForge**, and **Forge** servers. Permanently binds one Minecraft username to one Discord account via **Discord OAuth2 (PKCE S256)**—with zero client mods and zero Discord bots required.
+
+## Screenshots
+
+| Nocturnal Quarantine Sanctuary | In-Hand QR Verification Map |
+| :---: | :---: |
+| <img src="docs/assets/sanctuary-night.jpg" alt="Nocturnal Quarantine Sanctuary" width="100%" /> | <img src="docs/assets/qr-map-in-hand.jpg" alt="In-Hand QR Verification Map" width="100%" /> |
+
+| Portal Ignition & Path Lighting | Web Verification (`/verify`) |
+| :---: | :---: |
+| <img src="docs/assets/portal-open.jpg" alt="Obsidian Portal Open" width="100%" /> | <img src="docs/assets/web-verify.png" alt="Web OTP Approval Page" width="100%" /> |
+
+<p align="center">
+  <img src="docs/assets/web-home.png" alt="DiscordGate Web Landing Page" width="85%" />
+</p>
 
 ## How It Works
 
-1. **Sky Sanctuary Quarantine:** Unverified joins spawn in an isolated 20×20 deepslate-and-obsidian sky chamber in Adventure mode, hidden from Tab and other players, without loading or saving `world/playerdata/*.dat`.
-2. **One-Click Web Verification:** Minecraft chat prints a direct link (`/verify?code=XXXX-YYYY` for first-time linking or `/verify?otp=123456` for relogin approval). Sign in with Discord (`identify` scope only) to verify.
+1. **Sky Sanctuary Quarantine:** Unverified joins spawn in an isolated 20×20 deepslate-and-obsidian sky chamber under a locked starry night sky, hidden from Tab and other players, without loading or saving `world/players/data/*.dat`.
+2. **In-Hand QR Map & Web Verification:** Players receive a vanilla **QR Verification Map** in their hand plus a clickable chat link (`/verify?code=XXXX-YYYY` or `/verify?otp=123456`). Sign in with Discord (`identify` scope only) to approve.
 3. **Obsidian Portal Entry:** Once approved, the glowing Obsidian Portal in the sanctuary opens. Stepping through restores your exact world coordinates, inventory, and Survival mode, with optional 10-second spawn protection (`Slow Falling`, `Resistance`, `Fire Resistance`).
 
 ## Key Features
@@ -59,9 +73,9 @@ Requires **JDK 25**.
 ```
 
 Built jars:
-- `mod-fabric/build/libs/discordgate-fabric-26.3-0.1.0.jar` *(or `"-PmcVersion=26.2"` / `"-PmcVersion=26.1.2"`)*
-- `mod-neoforge/build/libs/discordgate-neoforge-26.3-0.1.0.jar`
-- `mod-forge/build/libs/discordgate-forge-26.3-0.1.0.jar`
+- `mod-fabric/build/libs/discordgate-fabric-26.3-0.2.0.jar` *(or `"-PmcVersion=26.2"` / `"-PmcVersion=26.1.2"`)*
+- `mod-neoforge/build/libs/discordgate-neoforge-26.3-0.2.0.jar`
+- `mod-forge/build/libs/discordgate-forge-26.3-0.2.0.jar`
 
 ### 3. Configure Your Minecraft Server
 
