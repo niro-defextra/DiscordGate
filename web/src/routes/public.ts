@@ -61,7 +61,7 @@ export function createPublicRouter(params: {
 
     const data = await dashboardCache.get(store);
     res.setHeader("Cache-Control", "public, max-age=3");
-    // Enforce strict PII projection (never Discord IDs, Discord usernames, IPs, UUIDs, or login history)
+
     const sanitized = {
       totalRegisteredPlayers: data.totalRegisteredPlayers,
       totalOnlinePlayers: data.totalOnlinePlayers,

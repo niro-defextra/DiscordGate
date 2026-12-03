@@ -21,9 +21,6 @@ import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Thin Forge dedicated-server adapter connecting Minecraft 26.x EventBus 7 events to DiscordGate core.
- */
 @Mod(DiscordGateForgeMod.MOD_ID)
 public final class DiscordGateForgeMod {
     public static final String MOD_ID = "discordgate";

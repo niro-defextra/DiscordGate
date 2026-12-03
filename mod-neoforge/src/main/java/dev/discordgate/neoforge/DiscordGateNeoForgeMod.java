@@ -23,9 +23,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Thin NeoForge dedicated-server adapter connecting Minecraft 26.x events to DiscordGate core.
- */
 @Mod(DiscordGateNeoForgeMod.MOD_ID)
 public final class DiscordGateNeoForgeMod {
     public static final String MOD_ID = "discordgate";

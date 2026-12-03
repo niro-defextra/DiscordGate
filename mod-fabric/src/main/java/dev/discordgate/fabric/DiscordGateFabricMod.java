@@ -23,9 +23,6 @@ import net.minecraft.world.InteractionResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Thin Fabric dedicated-server adapter connecting Minecraft 26.x events to DiscordGate core.
- */
 public final class DiscordGateFabricMod implements DedicatedServerModInitializer {
     public static final String MOD_ID = "discordgate";
     public static final Logger LOGGER = LoggerFactory.getLogger("DiscordGate");

@@ -3,15 +3,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 export const DEFAULT_MAX_TIMESTAMP_SKEW_SECONDS = 60;
 const HEX_64_RE = /^[0-9a-f]{64}$/;
 
-/** Computes lowercase hex SHA-256 of raw bytes or UTF-8 string. */
 export function sha256Hex(input: Buffer | string): string {
   return createHash("sha256").update(input).digest("hex");
 }
 
-/**
- * Builds the canonical string signed by both the Minecraft mod and verified by the backend:
- * METHOD\nPATH_AND_QUERY\nTIMESTAMP\nNONCE\nSHA256_HEX_OF_BODY
- */
 export function buildCanonicalPayload(params: {
   method: string;
   pathAndQuery: string;
@@ -28,7 +23,6 @@ export function buildCanonicalPayload(params: {
   ].join("\n");
 }
 
-/** Computes lowercase hex HMAC-SHA256 over the canonical request string. */
 export function signCanonicalRequest(
   secret: string,
   params: {
@@ -49,7 +43,6 @@ export function signCanonicalRequest(
   return createHmac("sha256", secret).update(canonical, "utf8").digest("hex");
 }
 
-/** Builds canonical approval payload signed by backend and verified by mod before unfreezing. */
 export function buildApprovalCanonicalPayload(params: {
   serverId: string;
   connectionSessionId: string;
@@ -69,7 +62,6 @@ export function buildApprovalCanonicalPayload(params: {
   ].join("\n");
 }
 
-/** Signs an approval event so the mod only unfreezes on a valid per-server signed approval. */
 export function signApprovalEvent(
   secret: string,
   params: {
@@ -86,7 +78,6 @@ export function signApprovalEvent(
     .digest("hex");
 }
 
-/** Constant-time equality check for two 64-hex SHA-256 digests. */
 export function timingSafeHexEquals(aHex: string, bHex: string): boolean {
   const aNorm = aHex.toLowerCase();
   const bNorm = bHex.toLowerCase();
@@ -96,7 +87,6 @@ export function timingSafeHexEquals(aHex: string, bHex: string): boolean {
   return timingSafeEqual(Buffer.from(aNorm, "hex"), Buffer.from(bNorm, "hex"));
 }
 
-/** Verifies timestamp freshness and constant-time HMAC-SHA256 signature equality. */
 export function verifySignedRequest(params: {
   secret: string;
   method: string;

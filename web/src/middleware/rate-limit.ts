@@ -8,7 +8,6 @@ interface Bucket {
   resetAt: number;
 }
 
-/** Sliding-bucket rate limiter supporting independent keys for IP, username, and Discord ID. */
 export class RateLimiter {
   private readonly buckets = new Map<string, Bucket>();
 

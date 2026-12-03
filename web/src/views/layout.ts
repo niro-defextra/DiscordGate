@@ -20,7 +20,6 @@ export interface LayoutOptions {
   bodyHtml: string;
 }
 
-/** Renders the shared DiscordGate layout shell with self-hosted typography and strict CSP scripts. */
 export function renderLayout(opts: LayoutOptions): string {
   const csrfMeta = opts.session
     ? `<meta name="dg-csrf" content="${escapeHtml(opts.session.csrfToken)}" />`

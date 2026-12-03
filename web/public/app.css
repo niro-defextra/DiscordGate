@@ -108,7 +108,6 @@ input, textarea, select {
   padding-inline: 1.5rem;
 }
 
-/* Header & Navigation */
 .site-header {
   border-bottom: 1px solid var(--border-stone);
   background: var(--bg-void);
@@ -204,7 +203,6 @@ input, textarea, select {
   gap: 0.75rem;
 }
 
-/* Headings & Text Discipline */
 h1, h2, h3 {
   margin: 0;
   color: var(--ink-primary);
@@ -261,7 +259,6 @@ p, li {
   line-height: 1.6;
 }
 
-/* Persuade Bands */
 .band-void {
   background-color: var(--bg-void);
 }
@@ -272,7 +269,6 @@ p, li {
   border-bottom: 1px solid var(--border-stone);
 }
 
-/* Hero Composition (Fits First Viewport Cleanly) */
 .hero-band {
   padding-block: clamp(2.25rem, 5vh, 4rem) clamp(3rem, 7vh, 4.75rem);
   min-height: calc(100svh - 72px);
@@ -319,7 +315,6 @@ p, li {
   font-size: 0.9rem;
 }
 
-/* Unboxed Portal Artifact + Translucent Minecraft Chat Specimen */
 .gate-specimen {
   margin: 0;
   display: flex;
@@ -345,7 +340,6 @@ p, li {
   user-select: none;
 }
 
-/* Inner archway portal state overlay (clipped cleanly to the archway opening) */
 .portal-doorway {
   position: absolute;
   left: 34.4%;
@@ -475,7 +469,6 @@ p, li {
   color: #fca5a5;
 }
 
-/* Sections & Architectural Protocol Ledger */
 .protocol-band,
 .guard-band {
   padding-block: 4rem;
@@ -516,7 +509,6 @@ p, li {
   font-size: 0.96rem;
 }
 
-/* Impostor vs Owner Architectural Split Ledger */
 .guard-ledger {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -553,7 +545,6 @@ p, li {
   margin-top: 0.45rem;
 }
 
-/* Tactile Minecraft-beveled Buttons */
 .btn-row {
   display: flex;
   flex-wrap: wrap;
@@ -641,7 +632,6 @@ p, li {
   font-size: 0.86rem;
 }
 
-/* Operate Workspace Surfaces (/dashboard, /verify, /account, /admin) */
 .operate-page {
   padding-block: 2.25rem 3.5rem;
 }
@@ -730,7 +720,6 @@ p, li {
   margin-top: 1.15rem;
 }
 
-/* Account Summary Metadata Grid */
 .account-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -751,7 +740,6 @@ p, li {
   color: var(--ink-primary);
 }
 
-/* Minecraft Server MOTD Cards */
 .server-list {
   display: flex;
   flex-direction: column;
@@ -825,7 +813,6 @@ p, li {
   max-width: 62ch;
 }
 
-/* Tables & Forms */
 .ledger-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1077,7 +1064,6 @@ textarea {
   font-size: 0.88rem;
 }
 
-/* Full-border Semantic Notices (No 1-sided bar accents) */
 .notice {
   padding: 0.85rem 1rem;
   border: 1px solid var(--border-bright);

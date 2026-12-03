@@ -52,7 +52,6 @@ class HmacSignerTest {
                 "0123456789abcdef0123456789abcdef",
                 sig));
 
-        // Wrong session must fail verification
         assertFalse(HmacSigner.verifyApprovalSignature(
                 secret,
                 "srv-1",

@@ -51,10 +51,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Applies and lifts the server-side quarantine sanctuary, forced nocturnal atmosphere,
- * in-hand QR verification map, staged portal opening, BossBar countdown, and visibility guards.
- */
 public final class FreezeController {
     private static final ConcurrentHashMap<UUID, ServerBossEvent> BOSS_BARS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Integer> IGNITION_STAGE = new ConcurrentHashMap<>();
@@ -415,7 +411,7 @@ public final class FreezeController {
 
         player.connection.send(new ClientboundClearTitlesPacket(true));
         player.sendSystemMessage(Component.empty(), true);
-        // Drop temporary QR map before restoring saved inventory.
+
         player.getInventory().clearContent();
         player.setInvisible(false);
         player.setNoGravity(false);

@@ -9,9 +9,6 @@ import java.nio.file.Path;
 import java.util.Properties;
 import net.neoforged.fml.loading.FMLPaths;
 
-/**
- * Loads DiscordGate configuration from config/discordgate.properties with environment overrides.
- */
 public final class NeoForgeConfigLoader {
     private static final String DEFAULT_TEMPLATE = """
             # DiscordGate Server Configuration

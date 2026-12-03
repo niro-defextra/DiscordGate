@@ -35,7 +35,6 @@ export interface CreatedApp {
 const PUBLIC_ASSETS_DIR = resolve(fileURLToPath(new URL("../public", import.meta.url)));
 const NODE_MODULES_DIR = resolve(fileURLToPath(new URL("../node_modules", import.meta.url)));
 
-/** Builds and configures the Express application with strict security headers and raw-body HMAC capture. */
 export function createAppWithServices(deps: AppDependencies): CreatedApp {
   const app = express();
   const eventBus = deps.eventBus ?? new ModEventBus();

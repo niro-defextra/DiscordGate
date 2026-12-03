@@ -230,7 +230,6 @@ export function createAdminRouter(params: {
       return;
     }
 
-    // Notify connected servers if player has any pending/active session
     const dashboard = await store.getPublicDashboard(nowIso);
     for (const srv of dashboard.servers) {
       if (srv.onlinePlayers.some((n) => n.toLowerCase() === usernameLower)) {

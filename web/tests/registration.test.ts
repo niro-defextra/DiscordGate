@@ -89,7 +89,6 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
     const sessionId = randomUUID();
     const notchUuid = computeOfflineUuid("Notch");
 
-    // Spoofed offline UUID must be rejected
     const badJoinBody = {
       connectionSessionId: sessionId,
       username: "Notch",
@@ -123,17 +122,14 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
     expect(joinRes.body.status).toBe("UNREGISTERED");
     expect(joinRes.body.verifyUrl).toContain(`/verify?code=${joinRes.body.code}`);
 
-    // Opening clickable chat link while signed out preserves ?code= across Discord OAuth returnTo
     const unauthVerify = await request(app).get(`/verify?code=${joinRes.body.code}`);
     expect(unauthVerify.status).toBe(200);
     expect(unauthVerify.text).toContain(encodeURIComponent(`/verify?code=${joinRes.body.code}`));
 
-    // Replaying exact same signed request (same nonce) fails with 401
     const replayRes = await request(app).post("/api/v1/mod/session/join").set(headers).send(joinBody);
     expect(replayRes.status).toBe(401);
     expect(replayRes.body.error).toBe("nonce_replayed");
 
-    // Player signs in via Discord OAuth2 and previews/confirms code with CSRF token
     const { cookie, csrfToken } = await loginWithCsrf(app);
     const previewRes = await request(app)
       .post("/api/v1/web/code/preview")
@@ -151,13 +147,11 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
     expect(confirmRes.status).toBe(200);
     expect(confirmRes.body.ok).toBe(true);
 
-    // Verified account with no pending login requests hides Verify nav and shows Account Already Verified
     const homeAfterVerify = await request(app).get("/").set("Cookie", cookie);
     expect(homeAfterVerify.text).not.toContain('href="/verify"');
     const verifyAfterLink = await request(app).get("/verify").set("Cookie", cookie);
     expect(verifyAfterLink.text).toContain("Account Already Verified");
 
-    // Mod received signed player_linked SSE notification
     expect(
       emitted.some(
         (msg) =>
@@ -167,7 +161,6 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
       )
     ).toBe(true);
 
-    // Code cannot be reused
     setDiscordUser("999999999999999999", "bob");
     const bobSession = await loginWithCsrf(app);
     const reuseRes = await request(app)
@@ -177,8 +170,6 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
       .send({ code: joinRes.body.code, confirmPermanent: true });
     expect(reuseRes.status).toBe(400);
 
-    // Subsequent join with different casing ("notch") uses exact-case offline UUID for "notch"
-    // and is matched case-insensitively to require relogin approval
     const secondJoin = {
       connectionSessionId: randomUUID(),
       username: "notch",
@@ -191,7 +182,6 @@ describe("Registration flow, exact offline UUID check, and transition to relogin
       .send(secondJoin);
     expect(secondRes.status).toBe(200);
 
-    // Pending relogin request restores Verify nav link, emits ?otp= link, and supports /?otp= redirect
     const homePending = await request(app).get("/").set("Cookie", cookie);
     expect(homePending.text).toContain('href="/verify"');
     const rootOtpRedirect = await request(app).get(`/?otp=${secondRes.body.matchCode}`);

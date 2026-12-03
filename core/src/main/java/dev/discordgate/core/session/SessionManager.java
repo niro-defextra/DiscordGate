@@ -17,10 +17,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/**
- * Loader-independent session coordinator handling fail-closed admission,
- * impersonation blocking, signed approval verification, replay protection, and denial disconnects.
- */
 public final class SessionManager {
     public static final class BackendUnavailableException extends RuntimeException {
         public BackendUnavailableException(String message, Throwable cause) {
@@ -61,10 +57,6 @@ public final class SessionManager {
         this.logger = logger;
     }
 
-    /**
-     * Prevents kick-by-impersonation: if a username (case-insensitive) is already online
-     * and authenticated (or actively pending), reject any new connection claiming that name.
-     */
     public Optional<String> checkLoginRejectionReason(String username) {
         if (username == null || username.isBlank()) {
             return Optional.of("Invalid username.");
@@ -79,10 +71,6 @@ public final class SessionManager {
         return Optional.empty();
     }
 
-    /**
-     * Registers the incoming connection with the backend.
-     * Fails closed if the backend is unreachable or if a RESUMED signature fails verification.
-     */
     public PlayerSession prepareJoin(UUID playerUuid, String username, String playerIp) {
         UUID connectionSessionId = UUID.randomUUID();
         JoinResult result;
@@ -192,10 +180,6 @@ public final class SessionManager {
         }
     }
 
-    /**
-     * Unfreezes a frozen session ONLY if the approval event carries a valid per-server HMAC signature
-     * bound to this exact active connectionSessionId, username, and offline UUID, with an unused nonce.
-     */
     public boolean onSignedApproval(SignedApprovalEvent event) {
         UUID sessionId;
         try {
@@ -246,7 +230,7 @@ public final class SessionManager {
         if (session == null || !session.isFrozen()) {
             return;
         }
-        // Keep UUID entry until disconnect so PlayerList.save() stays blocked.
+
         session.markDeniedDisconnecting();
         byUsernameLower.remove(session.usernameLower(), session);
         byConnectionSessionId.remove(session.connectionSessionId(), session);
@@ -297,10 +281,6 @@ public final class SessionManager {
         }
     }
 
-    /**
-     * Fail-closed watchdog: disconnects expired frozen sessions locally even if the backend
-     * is unreachable and never delivered a login_denied event.
-     */
     public int enforceLocalExpirations(long graceMillis) {
         return enforceLocalExpirations(System.currentTimeMillis(), graceMillis);
     }
@@ -314,7 +294,7 @@ public final class SessionManager {
             if (!session.isFrozen()) {
                 continue;
             }
-            // Keep session in byPlayerUuid (isQuarantined == true) until disconnect save() finishes!
+
             session.markDeniedDisconnecting();
             byUsernameLower.remove(session.usernameLower(), session);
             byConnectionSessionId.remove(session.connectionSessionId(), session);

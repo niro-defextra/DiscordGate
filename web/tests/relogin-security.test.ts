@@ -136,7 +136,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     const matchCode = joinRes.body.matchCode as string;
     const requestId = joinRes.body.requestId as string;
 
-    // Duplicate concurrent pending request for same name (even different casing) must be rejected
     const conflictBody = {
       connectionSessionId: randomUUID(),
       username: "alicemc",
@@ -150,7 +149,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(conflictRes.status).toBe(200);
     expect(conflictRes.body).toEqual({ status: "REJECTED", reason: "pending_request_exists" });
 
-    // Owner lists pending requests; match code is never exposed on GET
     const listRes = await request(app).get("/api/v1/web/login-requests").set("Cookie", cookie);
     expect(listRes.status).toBe(200);
     expect(listRes.body.requests).toHaveLength(1);
@@ -158,7 +156,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(listRes.body.requests[0].minecraftUsername).toBe("AliceMC");
     expect(JSON.stringify(listRes.body)).not.toContain(matchCode);
 
-    // Approve with matching code + CSRF token
     const approveRes = await request(app)
       .post(`/api/v1/web/login-requests/${requestId}/approve`)
       .set("Cookie", cookie)
@@ -167,7 +164,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(approveRes.status).toBe(200);
     expect(approveRes.body.ok).toBe(true);
 
-    // Signed SSE approval emitted & verifiable
     const sseFrame = emitted.find((m) => m.includes("event: login_approved"));
     expect(sseFrame).toBeDefined();
     const payload = JSON.parse(sseFrame!.split("data: ")[1]);
@@ -184,7 +180,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       })
     ).toContain(sessionId);
 
-    // Single-use: re-approving the same request fails
     const replayApprove = await request(app)
       .post(`/api/v1/web/login-requests/${requestId}/approve`)
       .set("Cookie", cookie)
@@ -193,11 +188,9 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(replayApprove.status).toBe(400);
     expect(replayApprove.body.error).toBe("request_not_pending");
 
-    // Account status promoted from REGISTERED -> VERIFIED
     const link = await db.findPlayerLinkByUsername("alicemc");
     expect(link?.status).toBe("VERIFIED");
 
-    // Status poll returns APPROVED with signature
     const statusRes = await request(app)
       .get(`/api/v1/mod/session/${sessionId}`)
       .set(modHeaders(apiKeyId, secret, "GET", `/api/v1/mod/session/${sessionId}`));
@@ -222,7 +215,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       .send(joinBody);
     const { requestId, matchCode } = joinRes.body;
 
-    // Sign in as Bob (different Discord user)
     const bob = await loginAs("222222222222222222", "bob");
     const bobList = await request(app).get("/api/v1/web/login-requests").set("Cookie", bob.cookie);
     expect(bobList.body.requests).toEqual([]);
@@ -278,7 +270,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       expect(r.body.error).toBe("invalid_match_code");
     }
 
-    // 5th attempt locks out request
     const fifth = await request(app)
       .post(`/api/v1/web/login-requests/${requestId}/approve`)
       .set("Cookie", cookie)
@@ -288,7 +279,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(fifth.body.error).toBe("too_many_attempts");
     expect(deniedEvents.some((e) => e.includes("too_many_attempts"))).toBe(true);
 
-    // Even the real code now fails
     const realAfterLockout = await request(app)
       .post(`/api/v1/web/login-requests/${requestId}/approve`)
       .set("Cookie", cookie)
@@ -315,7 +305,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       .send(joinBody);
     const { requestId, matchCode } = joinRes.body;
 
-    // Force expiry via future timestamp cleanup
     const expiredEvents: string[] = [];
     eventBus.subscribe("survival-1", {
       write: (chunk: string) => {
@@ -337,7 +326,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(approveExpired.status).toBe(400);
     expect(approveExpired.body.error).toBe("request_not_pending");
 
-    // Cleanup via service also emits SSE expiration when pending
     const session2 = randomUUID();
     const joinBody2 = {
       connectionSessionId: session2,
@@ -349,7 +337,7 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       .post("/api/v1/mod/session/join")
       .set(modHeaders(apiKeyId, secret, "POST", "/api/v1/mod/session/join", joinBody2))
       .send(joinBody2);
-    // Simulate clock passing by updating via SQLite directly through cleanup check
+
     const logs = await db.getAuditLogs(20);
     expect(logs.some((l) => l.eventType === "LOGIN_EXPIRED")).toBe(true);
     expect(registrationService).toBeDefined();
@@ -361,13 +349,11 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     });
     const { cookie, csrfToken } = await registerPlayer("AliceMC", "111111111111111111", "alice", "198.51.100.5");
 
-    // Player defaults to requiring OTP every login even when server allows IP resume
     const acctBefore = await request(app).get("/api/v1/web/account").set("Cookie", cookie);
     expect(acctBefore.status).toBe(200);
     expect(acctBefore.body.linkedAccount.ipResumeEnabled).toBe(false);
     expect(acctBefore.body.serverIpResumeAllowed).toBe(true);
 
-    // Enabling quick IP relogin requires valid CSRF token
     const badPref = await request(app)
       .post("/api/v1/web/account/preferences")
       .set("Cookie", cookie)
@@ -382,7 +368,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(optInRes.status).toBe(200);
     expect(optInRes.body.ipResumeEnabled).toBe(true);
 
-    // First relogin from 198.51.100.5 requires approval and creates IP resume grant
     const join1 = {
       connectionSessionId: randomUUID(),
       username: "AliceMC",
@@ -401,7 +386,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       .set("X-DG-CSRF-Token", csrfToken)
       .send({ matchCode: r1.body.matchCode });
 
-    // Reconnect from SAME IP within window -> RESUMED
     const join2 = {
       connectionSessionId: randomUUID(),
       username: "AliceMC",
@@ -415,7 +399,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(r2.body.status).toBe("RESUMED");
     expect(r2.body.approvalSignature).toMatch(/^[0-9a-f]{64}$/);
 
-    // Switching back to "always require OTP" immediately invalidates IP resume grant
     const optOutRes = await request(app)
       .post("/api/v1/web/account/preferences")
       .set("Cookie", cookie)
@@ -424,7 +407,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
     expect(optOutRes.status).toBe(200);
     expect(optOutRes.body.ipResumeEnabled).toBe(false);
 
-    // Even from SAME IP, OTP approval is now required again
     const join3 = {
       connectionSessionId: randomUUID(),
       username: "AliceMC",
@@ -437,7 +419,6 @@ describe("Phase 2 Relogin Approval, IP Resume, Hardening & Security Tests", () =
       .send(join3);
     expect(r3.body.status).toBe("PENDING_APPROVAL");
 
-    // Lock account -> cancels pending request, invalidates IP resume, blocks all logins
     await db.setPlayerStatus("alicemc", "LOCKED", new Date().toISOString(), { reason: "test_lock" });
 
     const join4 = {

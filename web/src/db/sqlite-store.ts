@@ -36,7 +36,6 @@ import type {
 
 const MAX_MATCH_CODE_ATTEMPTS = 5;
 
-/** SQLite Store backed by Node.js built-in node:sqlite (for local dev and fast tests). */
 export class SqliteStore implements Store {
   private readonly db: DatabaseSync;
 
@@ -1414,7 +1413,6 @@ export class SqliteStore implements Store {
         return { ok: false, reason: "active_recovery_exists" };
       }
 
-      // Instant single-admin recovery: transfer link immediately and invalidate old grants/pending requests
       this.db
         .prepare(
           `UPDATE player_links

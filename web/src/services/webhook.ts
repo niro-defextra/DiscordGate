@@ -1,4 +1,3 @@
-/** Optional Discord Webhook notifier for admin-channel recovery audit events (no bot required). */
 export interface RecoveryWebhookNotifier {
   notifyRecoveryEvent(event: {
     action: "CREATED" | "APPROVED" | "CANCELLED" | "COMPLETED";
@@ -41,7 +40,7 @@ export class FetchRecoveryWebhookNotifier implements RecoveryWebhookNotifier {
         signal: AbortSignal.timeout(4000)
       });
     } catch {
-      // Never block or fail recovery workflow due to external webhook delivery failure
+
     }
   }
 }

@@ -19,10 +19,6 @@ export function verifySessionCsrf(session: WebSessionRecord, req: Request): bool
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/**
- * Enforces Discord OAuth2 login, short-lived admin session window,
- * strict env allowlist membership, and per-IP/per-Discord-ID rate limits.
- */
 export function createAdminAuthMiddleware(params: {
   store: Store;
   config: AppConfig;
@@ -52,7 +48,6 @@ export function createAdminAuthMiddleware(params: {
       return;
     }
 
-    // Enforce short-lived admin session window independent of regular player session
     const sessionAgeMs = nowMs - Date.parse(session.createdAt);
     if (sessionAgeMs > adminMaxAgeMs) {
       res.status(401).json({
@@ -95,7 +90,6 @@ export function createAdminAuthMiddleware(params: {
   };
 }
 
-/** Requires a recent Discord OAuth2 re-authentication for sensitive admin actions (lock/unlock/unlink/recovery). */
 export function createReauthMiddleware(config: AppConfig) {
   const maxAgeMs = config.ADMIN_REAUTH_MAX_AGE_SECONDS * 1000;
   return (req: AuthenticatedAdminRequest, res: Response, next: NextFunction): void => {

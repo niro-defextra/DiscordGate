@@ -15,7 +15,6 @@ export interface LoginDeniedSsePayload {
   reason: "denied" | "expired" | "locked" | "too_many_attempts";
 }
 
-/** Tracks active SSE streams per Minecraft server ID to push instant approval/denial events. */
 export class ModEventBus {
   private readonly clientsByServer = new Map<string, Set<Response>>();
 

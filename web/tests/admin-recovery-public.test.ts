@@ -147,7 +147,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(serialized).not.toContain("secret_discord_name");
     expect(serialized).not.toContain("198.51.100.12");
 
-    // HTML landing and dashboard pages render cleanly
     const landing = await request(app).get("/");
     expect(landing.status).toBe(200);
     expect(landing.text).toContain("How the Gate Seals Your Account");
@@ -156,7 +155,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(dashPage.status).toBe(200);
     expect(dashPage.text).toContain("Realm Server List");
 
-    // Static CSS, GSAP, font, and JS assets resolve cleanly
     const cssRes = await request(app).get("/assets/app.css");
     expect(cssRes.status).toBe(200);
     expect(cssRes.text).toContain("--bg-void");
@@ -189,11 +187,9 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     });
     await registerPlayer("PlayerAlpha", player1Id, "alpha_discord");
 
-    // Unauthenticated access rejected
     expect((await request(app).get("/api/v1/admin/overview")).status).toBe(401);
     expect((await request(app).get("/admin")).status).toBe(302);
 
-    // Non-admin player cannot reach admin endpoints or /admin HTML even with parameter tampering
     const nonAdmin = await loginAs(player1Id, "alpha_discord");
     const forbiddenOverview = await request(app)
       .get("/api/v1/admin/overview?isAdmin=true&role=admin")
@@ -204,7 +200,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     const secLogs = await db.getAuditLogs({ securityOnly: true });
     expect(secLogs.some((l) => l.eventType === "ADMIN_UNAUTHORIZED")).toBe(true);
 
-    // Admin signs in and searches + locks/unlocks player
     const admin1 = await loginAs(admin1Id, "warden_one");
     const searchRes = await request(app)
       .get("/api/v1/admin/players?q=playeralpha")
@@ -212,14 +207,12 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(searchRes.status).toBe(200);
     expect(searchRes.body.players).toHaveLength(1);
 
-    // Missing CSRF fails
     const noCsrf = await request(app)
       .post("/api/v1/admin/players/playeralpha/lock")
       .set("Cookie", admin1.cookie)
       .send({});
     expect(noCsrf.status).toBe(403);
 
-    // Valid lock succeeds and logs audit event
     const lockRes = await request(app)
       .post("/api/v1/admin/players/playeralpha/lock")
       .set("Cookie", admin1.cookie)
@@ -228,12 +221,10 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(lockRes.status).toBe(200);
     expect(lockRes.body.player.status).toBe("LOCKED");
 
-    // Stale re-auth timestamp blocks sensitive actions until re-authenticated
     const sessionId = admin1.cookie.split("=")[1];
-    // Simulate stale last_reauth_at directly in SQLite via a second test check using config
+
     expect(sessionId.length).toBeGreaterThan(10);
 
-    // Player account endpoint does NOT expose raw IPs
     const acctRes = await request(app).get("/api/v1/web/account").set("Cookie", nonAdmin.cookie);
     expect(acctRes.status).toBe(200);
     expect(acctRes.body.linkedAccount.minecraftUsername).toBe("PlayerAlpha");
@@ -245,13 +236,11 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     const { app, loginAs } = await setup();
     const admin1 = await loginAs(admin1Id, "warden_one");
 
-    // Removed routes return 404
     const removedSettings = await request(app).get("/api/v1/admin/settings").set("Cookie", admin1.cookie);
     expect(removedSettings.status).toBe(404);
     const removedReservations = await request(app).get("/api/v1/admin/reservations").set("Cookie", admin1.cookie);
     expect(removedReservations.status).toBe(404);
 
-    // Default returnEffectsEnabled is true on heartbeat/health
     const hbBody = { onlineUsernames: [] };
     const hbDefault = await request(app)
       .post("/api/v1/mod/heartbeat")
@@ -260,7 +249,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(hbDefault.status).toBe(200);
     expect(hbDefault.body.returnEffectsEnabled).toBe(true);
 
-    // Disable return effects for survival-1
     const disableRes = await request(app)
       .post("/api/v1/admin/servers/survival-1/settings")
       .set("Cookie", admin1.cookie)
@@ -302,13 +290,11 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(recRes.body.recovery.status).toBe("COMPLETED");
     expect(webhookCalls.some((w) => w.action === "COMPLETED")).toBe(true);
 
-    // Link transferred immediately to player2Id with IP resume disabled
     const updatedLink = await db.findPlayerLinkByUsername("losthero");
     expect(updatedLink?.discordUserId).toBe(player2Id);
     expect(updatedLink?.status).toBe("REGISTERED");
     expect(updatedLink?.ipResumeEnabled).toBe(false);
 
-    // Old Discord account still sees recovery warning notice on /account
     const oldUser = await loginAs(player1Id, "old_discord");
     const acct = await request(app).get("/api/v1/web/account").set("Cookie", oldUser.cookie);
     expect(acct.body.recoveryWarnings).toHaveLength(1);
@@ -336,7 +322,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
     expect(listed).toBeDefined();
     expect(listed.hmacSecret).toBeUndefined();
 
-    // Mod heartbeat works with issued keys
     const hbBody = { onlineUsernames: [] };
     const okHb = await request(app)
       .post("/api/v1/mod/heartbeat")
@@ -344,7 +329,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
       .send(hbBody);
     expect(okHb.status).toBe(200);
 
-    // Rotate keys invalidates old key and enables new key
     const rotRes = await request(app)
       .post("/api/v1/admin/servers/mc-test/rotate")
       .set("Cookie", admin1.cookie)
@@ -359,7 +343,6 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
       .send(hbBody);
     expect(oldHb.status).toBe(401);
 
-    // Revoking disables new key too
     const revRes = await request(app)
       .post("/api/v1/admin/servers/mc-test/revoke")
       .set("Cookie", admin1.cookie)

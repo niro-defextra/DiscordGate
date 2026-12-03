@@ -397,7 +397,6 @@ export interface Store {
   findWebSession(id: string, nowIso: string): Promise<WebSessionRecord | null>;
   deleteWebSession(id: string): Promise<void>;
 
-  // Settings
   getAppSettings(defaults: AppSettings): Promise<AppSettings>;
   updateAppSettings(
     patch: Partial<AppSettings>,
@@ -406,7 +405,6 @@ export interface Store {
     defaults: AppSettings
   ): Promise<AppSettings>;
 
-  // Recovery
   createRecoveryRequest(input: {
     id: string;
     minecraftUsernameLower: string;

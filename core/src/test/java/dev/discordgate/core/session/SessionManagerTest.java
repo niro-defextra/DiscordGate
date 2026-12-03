@@ -114,13 +114,11 @@ class SessionManagerTest {
         assertTrue(session.isPendingApproval());
         assertEquals("482915", session.matchCode());
 
-        // Case-insensitive duplicate kick attempt is blocked
         assertTrue(manager.checkLoginRejectionReason("sTeVe").isPresent());
 
         String approvedAt = "2026-12-01T00:00:30Z";
         String nonce = "abcdef0123456789abcdef0123456789";
 
-        // Forged / wrong signature must NOT unfreeze
         assertFalse(manager.onSignedApproval(new SignedApprovalEvent(
                 session.connectionSessionId().toString(),
                 "Steve",
@@ -130,7 +128,6 @@ class SessionManagerTest {
                 "0".repeat(64))));
         assertTrue(session.isFrozen());
 
-        // Approval signed for a different session ID must NOT unfreeze this session
         UUID wrongSessionId = UUID.randomUUID();
         String wrongSessionSig = HmacSigner.signApproval(
                 SECRET, "srv-1", wrongSessionId.toString(), "steve", steveId.toString(), approvedAt, nonce);
@@ -143,7 +140,6 @@ class SessionManagerTest {
                 wrongSessionSig)));
         assertTrue(session.isFrozen());
 
-        // Valid approval signed for THIS exact connectionSessionId unfreezes Steve
         String validSig = HmacSigner.signApproval(
                 SECRET, "srv-1", session.connectionSessionId().toString(), "steve", steveId.toString(), approvedAt, nonce);
         assertTrue(manager.onSignedApproval(new SignedApprovalEvent(
@@ -157,7 +153,6 @@ class SessionManagerTest {
         assertTrue(manager.isAuthenticated(steveId));
         assertEquals(1, unfrozen.size());
 
-        // Replaying the exact same approval nonce on a new session fails
         manager.onDisconnect(steveId);
         PlayerSession session2 = manager.prepareJoin(steveId, "Steve", "127.0.0.1");
         String replaySig = HmacSigner.signApproval(
@@ -171,7 +166,6 @@ class SessionManagerTest {
                 replaySig)));
         assertTrue(session2.isFrozen());
 
-        // Denial event keeps session quarantined until disconnect hook cleans up, preventing save() overwrite
         manager.onLoginDenied(new LoginDeniedEvent(session2.connectionSessionId().toString(), "Steve", "denied"));
         assertFalse(manager.isFrozen(steveId));
         assertTrue(manager.isQuarantined(steveId));
@@ -227,7 +221,6 @@ class SessionManagerTest {
         UUID bobId = UUID.randomUUID();
         PlayerSession bob = manager.prepareJoin(bobId, "Bob", "127.0.0.1");
 
-        // Concurrent reconcile calls coalesce to one active status sweep
         Thread t1 = new Thread(manager::reconcilePendingSessions);
         t1.start();
         statusEntered.await();
@@ -236,11 +229,9 @@ class SessionManagerTest {
         releaseStatus.countDown();
         t1.join();
 
-        // Not expired yet before grace window passes
         assertEquals(0, manager.enforceLocalExpirations(bob.expiresAtMs() + 1_000L, 5_000L));
         assertTrue(manager.isFrozen(bobId));
 
-        // Past expiresAtMs + graceMillis disconnects locally while holding isQuarantined until disconnect completes
         assertEquals(1, manager.enforceLocalExpirations(bob.expiresAtMs() + 6_000L, 5_000L));
         assertFalse(manager.isFrozen(bobId));
         assertTrue(manager.isQuarantined(bobId));

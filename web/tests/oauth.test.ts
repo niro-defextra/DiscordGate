@@ -53,13 +53,11 @@ describe("Discord OAuth2 PKCE S256, iss verification, and session CSRF", () => {
     expect(startRes.status).toBe(302);
     const state = new URL(startRes.headers.location).searchParams.get("state")!;
 
-    // Wrong iss must be rejected without consuming state
     const badIssRes = await request(app).get(
       `/auth/discord/callback?code=abc&state=${encodeURIComponent(state)}&iss=https://evil.example`
     );
     expect(badIssRes.status).toBe(400);
 
-    // Valid iss succeeds and sets HttpOnly session cookie
     const okRes = await request(app).get(
       `/auth/discord/callback?code=abc&state=${encodeURIComponent(state)}&iss=${encodeURIComponent(DISCORD_ISSUER)}`
     );
@@ -68,17 +66,14 @@ describe("Discord OAuth2 PKCE S256, iss verification, and session CSRF", () => {
     const cookieHeader = cookies[0].split(";")[0];
     expect(cookies.some((c) => c.startsWith("dg_session=") && c.includes("HttpOnly"))).toBe(true);
 
-    // Replaying the same state fails
     const replayRes = await request(app).get(
       `/auth/discord/callback?code=abc&state=${encodeURIComponent(state)}&iss=${encodeURIComponent(DISCORD_ISSUER)}`
     );
     expect(replayRes.status).toBe(400);
 
-    // Logout without CSRF token is rejected
     const badLogout = await request(app).post("/auth/logout").set("Cookie", cookieHeader).send({});
     expect(badLogout.status).toBe(403);
 
-    // Fetch CSRF token from /api/v1/web/me and logout cleanly
     const meRes = await request(app).get("/api/v1/web/me").set("Cookie", cookieHeader);
     expect(meRes.status).toBe(200);
     const csrfToken = meRes.body.csrfToken;
@@ -90,7 +85,6 @@ describe("Discord OAuth2 PKCE S256, iss verification, and session CSRF", () => {
       .send({});
     expect(okLogout.status).toBe(302);
 
-    // Session no longer valid after logout
     const meAfterLogout = await request(app).get("/api/v1/web/me").set("Cookie", cookieHeader);
     expect(meAfterLogout.status).toBe(401);
   });

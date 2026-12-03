@@ -13,15 +13,13 @@ class QrCodeEncoderTest {
         int size = qr.size();
         assertEquals(17 + qr.version() * 4, size);
 
-        // Top-left 7x7 finder outer ring + 3x3 solid center
         assertTrue(qr.modules()[0][0]);
         assertTrue(qr.modules()[0][6]);
         assertTrue(qr.modules()[6][0]);
         assertTrue(qr.modules()[3][3]);
-        // Dark module invariant at (x = 8, y = size - 8)
+
         assertTrue(qr.modules()[size - 8][8]);
 
-        // Deterministic output
         QrCodeEncoder.QrMatrix again = QrCodeEncoder.encode("https://gate.example.com/verify?session=12345");
         assertEquals(qr.size(), again.size());
         for (int y = 0; y < size; y++) {

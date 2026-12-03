@@ -36,11 +36,6 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/**
- * Builds and manages an isolated 20x20 deepslate-and-obsidian sky sanctuary per frozen player
- * with twin emerald Beacons, parapet walls, hanging soul lanterns, distant floating ruins,
- * dual-helix portal vortex particles, and interpolated floating Display holograms.
- */
 public final class QuarantineChamberManager {
     private static final int FLOOR_Y = SanctuaryLayoutSpec.FLOOR_Y;
     private static final int ORIGIN_Z = SanctuaryLayoutSpec.ORIGIN_Z;

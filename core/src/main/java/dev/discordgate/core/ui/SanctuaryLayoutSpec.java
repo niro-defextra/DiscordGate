@@ -2,10 +2,6 @@ package dev.discordgate.core.ui;
 
 import dev.discordgate.core.session.PlayerSession;
 
-/**
- * Shared server-side Quarantine Sanctuary geometry, containment math, and UX message formatting
- * shared across Fabric, NeoForge, and Forge loaders.
- */
 public final class SanctuaryLayoutSpec {
     public static final int ORIGIN_BASE_X = 1_000_000;
     public static final int ORIGIN_Z = 1_000_000;

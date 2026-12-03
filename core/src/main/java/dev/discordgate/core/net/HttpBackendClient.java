@@ -18,9 +18,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Java 25 HttpClient implementation using HMAC-SHA256 authentication over HTTPS.
- */
 public final class HttpBackendClient implements BackendClient {
     private static final Gson GSON = new Gson();
     private final ModConfig config;
@@ -176,7 +173,7 @@ public final class HttpBackendClient implements BackendClient {
                 return Optional.of(json.get("returnEffectsEnabled").getAsBoolean());
             }
         } catch (Exception ignored) {
-            // Keep prior setting if response omits optional settings field
+
         }
         return Optional.empty();
     }

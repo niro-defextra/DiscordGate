@@ -134,7 +134,7 @@
         listWrap.appendChild(card);
       }
     } catch {
-      // Transient polling errors are retried on the next 5s tick
+
     }
   }
 

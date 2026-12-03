@@ -9,9 +9,6 @@ import java.util.HexFormat;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * Produces and verifies canonical HMAC-SHA256 signatures matching the DiscordGate web backend.
- */
 public final class HmacSigner {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final HexFormat HEX = HexFormat.of();

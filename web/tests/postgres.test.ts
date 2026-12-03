@@ -78,7 +78,6 @@ describe.skipIf(!pgUrl)("PostgresStore live integration tests", () => {
     });
     expect(approved.ok).toBe(true);
 
-    // Phase 3 settings + recovery flow in Postgres
     const settings = await store.updateAppSettings(
       { registrationPolicy: "invite_only", loginRequestTtlSeconds: 75 },
       "900000000000000001",

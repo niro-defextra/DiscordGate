@@ -7,7 +7,6 @@ export interface AuthenticatedModRequest extends Request {
   modServer?: ServerRecord;
 }
 
-/** Creates Express middleware enforcing per-server API key, timestamp, single-use nonce, and HMAC-SHA256. */
 export function createHmacAuthMiddleware(store: Store) {
   return async (req: AuthenticatedModRequest, res: Response, next: NextFunction): Promise<void> => {
     const keyId = req.header("x-dg-key-id");

@@ -20,7 +20,6 @@ export interface DiscordOAuthClient {
   }): Promise<DiscordUserIdentity>;
 }
 
-/** Official Discord OAuth2 PKCE S256 client with RFC 9207 issuer verification and identify-only scope. */
 export class FetchDiscordOAuthClient implements DiscordOAuthClient {
   constructor(
     private readonly clientId: string,
@@ -79,7 +78,6 @@ export class FetchDiscordOAuthClient implements DiscordOAuthClient {
       throw new Error("Discord token response missing access_token");
     }
 
-    // Use token immediately to fetch identity, then let it go out of scope without persisting.
     const userResponse = await this.fetchFn(DISCORD_USER_ME_URL, {
       method: "GET",
       headers: {

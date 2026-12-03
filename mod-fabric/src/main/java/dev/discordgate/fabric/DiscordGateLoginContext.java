@@ -1,9 +1,5 @@
 package dev.discordgate.fabric;
 
-/**
- * Tracks per-thread phase state across Minecraft's Login and Configuration packet listeners
- * without direct coupling between Mixin classes.
- */
 public final class DiscordGateLoginContext {
     private static final ThreadLocal<Boolean> IN_CONFIG_FINISH = ThreadLocal.withInitial(() -> false);
 

@@ -9,9 +9,6 @@ import java.nio.file.Path;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
-/**
- * Loads DiscordGate configuration from config/discordgate.properties with environment overrides.
- */
 public final class FabricConfigLoader {
     private static final String DEFAULT_TEMPLATE = """
             # DiscordGate Server Configuration

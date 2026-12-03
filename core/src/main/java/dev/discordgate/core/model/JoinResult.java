@@ -1,8 +1,5 @@
 package dev.discordgate.core.model;
 
-/**
- * Result returned by the backend when a player joins the server.
- */
 public record JoinResult(
         Status status,
         String serverId,

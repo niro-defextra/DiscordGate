@@ -7,9 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Loader-independent contract between the Minecraft mod core and the DiscordGate web backend.
- */
 public interface BackendClient {
     JoinResult notifyJoin(UUID connectionSessionId, String username, UUID offlineUuid, String playerIp)
             throws IOException, InterruptedException;

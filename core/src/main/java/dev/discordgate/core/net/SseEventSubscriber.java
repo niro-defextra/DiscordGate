@@ -15,10 +15,6 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/**
- * Maintains an outbound HTTPS Server-Sent Events stream from the mod to the backend
- * to receive instant player_linked, login_approved, and login_denied notifications.
- */
 public final class SseEventSubscriber implements AutoCloseable {
     private static final Gson GSON = new Gson();
     private final HttpBackendClient backendClient;
@@ -103,7 +99,7 @@ public final class SseEventSubscriber implements AutoCloseable {
                             currentEvent = null;
                             dataBuf.setLength(0);
                         } else if (line.startsWith(":")) {
-                            // SSE keepalive comment
+
                         } else if (line.startsWith("event:")) {
                             currentEvent = line.substring(6).trim();
                         } else if (line.startsWith("data:")) {

@@ -42,7 +42,7 @@ describe("Registration codes, match codes & exact-case offline UUIDs", () => {
   });
 
   it("derives Minecraft offline UUID v3 from exact-cased username", () => {
-    // Known Minecraft OfflinePlayer:Notch UUIDv3 = 069a79f4-44e9-3726-a5be-fca90e38aaf5? Wait: verify distinctness!
+
     const notchUpper = computeOfflineUuid("Notch");
     const notchLower = computeOfflineUuid("notch");
     expect(notchUpper).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-3[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);

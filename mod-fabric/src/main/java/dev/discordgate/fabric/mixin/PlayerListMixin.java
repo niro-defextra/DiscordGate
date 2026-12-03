@@ -46,7 +46,6 @@ public abstract class PlayerListMixin {
             return;
         }
 
-        // Minecraft 26.x calls canPlayerLogin once in Login and again in handleConfigurationFinished.
         if (DiscordGateLoginContext.isInConfigFinish()) {
             if (manager.getSession(nameAndId.id()).isEmpty() && config.failClosedOnBackendError()) {
                 cir.setReturnValue(Component.literal("DiscordGate login session is no longer active. Please reconnect."));

@@ -2,10 +2,6 @@ package dev.discordgate.core.config;
 
 import java.util.Objects;
 
-/**
- * Loader-independent configuration loaded from disk (e.g. config/discordgate.properties).
- * No secrets are ever hardcoded in source.
- */
 public record ModConfig(
         String backendBaseUrl,
         String apiKeyId,

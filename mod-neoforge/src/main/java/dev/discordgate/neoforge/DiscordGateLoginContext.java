@@ -1,8 +1,5 @@
 package dev.discordgate.neoforge;
 
-/**
- * Tracks per-thread phase state across Minecraft's Login and Configuration packet listeners.
- */
 public final class DiscordGateLoginContext {
     private static final ThreadLocal<Boolean> IN_CONFIG_FINISH = ThreadLocal.withInitial(() -> false);
 

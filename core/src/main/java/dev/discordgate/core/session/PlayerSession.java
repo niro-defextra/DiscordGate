@@ -3,9 +3,6 @@ package dev.discordgate.core.session;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Tracks a single player's connection session and freeze/authentication state.
- */
 public final class PlayerSession {
     public enum State {
         FROZEN_UNREGISTERED,

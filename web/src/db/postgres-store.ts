@@ -34,7 +34,6 @@ import type {
 
 const MAX_MATCH_CODE_ATTEMPTS = 5;
 
-/** PostgreSQL Store for AWS production deployments. */
 export class PostgresStore implements Store {
   private readonly pool: Pool;
 
@@ -1318,7 +1317,6 @@ export class PostgresStore implements Store {
         return { ok: false, reason: "active_recovery_exists" };
       }
 
-      // Instant single-admin recovery: transfer link immediately and invalidate old grants/pending requests
       await client.query(
         `UPDATE player_links
          SET discord_user_id = $1, discord_username = $2, status = 'REGISTERED',

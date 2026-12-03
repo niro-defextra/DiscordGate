@@ -3,10 +3,6 @@ package dev.discordgate.core.qr;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/**
- * Pure-Java ISO/IEC 18004 Byte-mode QR Code encoder (Versions 1..10, Error Correction Level M)
- * plus 128x128 vanilla Minecraft map canvas renderer with an emerald DiscordGate crest.
- */
 public final class QrCodeEncoder {
     public static final byte TOKEN_PARCHMENT = 0;
     public static final byte TOKEN_BLACK = 1;
@@ -14,21 +10,20 @@ public final class QrCodeEncoder {
     public static final byte TOKEN_BORDER = 3;
     public static final byte TOKEN_WHITE = 4;
 
-    private static final int ECC_LEVEL_M_FORMAT_BITS = 0; // 00 = Level M in ISO 18004 format table
+    private static final int ECC_LEVEL_M_FORMAT_BITS = 0;
 
-    // Version 1..10 Level M parameters: {dataCodewords, eccPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksG2, dataPerBlockG2}
     private static final int[][] VERSION_M_PARAMS = {
             null,
-            {16, 10, 1, 16, 0, 0},   // V1 (21x21)
-            {28, 16, 1, 28, 0, 0},   // V2 (25x25)
-            {44, 26, 1, 44, 0, 0},   // V3 (29x29)
-            {64, 18, 2, 32, 0, 0},   // V4 (33x33)
-            {86, 24, 2, 43, 0, 0},   // V5 (37x37)
-            {108, 16, 4, 27, 0, 0},  // V6 (41x41)
-            {124, 18, 4, 31, 0, 0},  // V7 (45x45)
-            {154, 22, 2, 38, 2, 39}, // V8 (49x49)
-            {182, 22, 3, 36, 2, 37}, // V9 (53x53)
-            {216, 26, 4, 43, 1, 44}  // V10 (57x57)
+            {16, 10, 1, 16, 0, 0},
+            {28, 16, 1, 28, 0, 0},
+            {44, 26, 1, 44, 0, 0},
+            {64, 18, 2, 32, 0, 0},
+            {86, 24, 2, 43, 0, 0},
+            {108, 16, 4, 27, 0, 0},
+            {124, 18, 4, 31, 0, 0},
+            {154, 22, 2, 38, 2, 39},
+            {182, 22, 3, 36, 2, 37},
+            {216, 26, 4, 43, 1, 44}
     };
 
     private static final int[][] ALIGNMENT_POSITIONS = {
@@ -65,9 +60,6 @@ public final class QrCodeEncoder {
 
     public record QrMatrix(int version, int size, boolean[][] modules) {}
 
-    /**
-     * Encodes arbitrary UTF-8 text into a deterministic QR matrix (Level M, Versions 1..10).
-     */
     public static QrMatrix encode(String text) {
         if (text == null) {
             text = "";
@@ -97,7 +89,7 @@ public final class QrCodeEncoder {
                 lowestPenalty = penalty;
                 bestMask = mask;
             }
-            applyMask(size, modules, isFunction, mask); // undo
+            applyMask(size, modules, isFunction, mask);
         }
 
         applyMask(size, modules, isFunction, bestMask);
@@ -105,12 +97,6 @@ public final class QrCodeEncoder {
         return new QrMatrix(version, size, modules);
     }
 
-    /**
-     * Renders a crisp 128x128 vanilla Minecraft map palette grid containing:
-     * - Dark stone-and-emerald parchment border
-     * - Pixel header "SCAN TO VERIFY" + emerald shield emblem
-     * - Crisp centered integer-scaled QR code with white quiet zone
-     */
     public static byte[] renderMinecraftMapTokens(String verifyUrl) {
         byte[] canvas = new byte[128 * 128];
         Arrays.fill(canvas, TOKEN_PARCHMENT);
@@ -167,7 +153,7 @@ public final class QrCodeEncoder {
 
     private static byte[] encodeByteStream(byte[] rawBytes, int version, int capacityBytes) {
         BitBuffer bits = new BitBuffer();
-        bits.appendBits(0b0100, 4); // Byte mode
+        bits.appendBits(0b0100, 4);
         bits.appendBits(rawBytes.length, version <= 9 ? 8 : 16);
         for (byte b : rawBytes) {
             bits.appendBits(b & 0xFF, 8);
