@@ -171,9 +171,81 @@ class SessionManagerTest {
                 replaySig)));
         assertTrue(session2.isFrozen());
 
-        // Denial event disconnects frozen session cleanly
+        // Denial event keeps session quarantined until disconnect hook cleans up, preventing save() overwrite
         manager.onLoginDenied(new LoginDeniedEvent(session2.connectionSessionId().toString(), "Steve", "denied"));
         assertFalse(manager.isFrozen(steveId));
+        assertTrue(manager.isQuarantined(steveId));
+        manager.onDisconnect(steveId);
+        assertFalse(manager.isQuarantined(steveId));
+        assertEquals(1, deniedReasons.size());
+    }
+
+    @Test
+    void enforcesLocalExpirationAndCoalescesConcurrentReconciles() throws Exception {
+        List<String> deniedReasons = new ArrayList<>();
+        java.util.concurrent.CountDownLatch statusEntered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch releaseStatus = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger statusCalls = new java.util.concurrent.atomic.AtomicInteger(0);
+        String futureExpiry = java.time.Instant.now().plusSeconds(90).toString();
+
+        BackendClient client = new BackendClient() {
+            @Override
+            public JoinResult notifyJoin(UUID connectionSessionId, String username, UUID offlineUuid, String playerIp) {
+                return new JoinResult(
+                        JoinResult.Status.PENDING_APPROVAL,
+                        "srv-1",
+                        username,
+                        offlineUuid.toString(),
+                        null,
+                        "777111",
+                        UUID.randomUUID().toString(),
+                        futureExpiry,
+                        "https://gate.example.com/verify",
+                        null,
+                        null,
+                        null,
+                        null);
+            }
+
+            @Override
+            public void notifyDisconnect(UUID connectionSessionId, String username) {}
+
+            @Override
+            public SessionStatus checkSessionStatus(UUID connectionSessionId) {
+                statusCalls.incrementAndGet();
+                statusEntered.countDown();
+                try {
+                    releaseStatus.await();
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                return new SessionStatus(SessionStatus.State.PENDING, null, null, null, null, null);
+            }
+        };
+
+        SessionManager manager = new SessionManager(client, SECRET, s -> {}, (s, r) -> deniedReasons.add(r), msg -> {});
+        UUID bobId = UUID.randomUUID();
+        PlayerSession bob = manager.prepareJoin(bobId, "Bob", "127.0.0.1");
+
+        // Concurrent reconcile calls coalesce to one active status sweep
+        Thread t1 = new Thread(manager::reconcilePendingSessions);
+        t1.start();
+        statusEntered.await();
+        manager.reconcilePendingSessions();
+        assertEquals(1, statusCalls.get());
+        releaseStatus.countDown();
+        t1.join();
+
+        // Not expired yet before grace window passes
+        assertEquals(0, manager.enforceLocalExpirations(bob.expiresAtMs() + 1_000L, 5_000L));
+        assertTrue(manager.isFrozen(bobId));
+
+        // Past expiresAtMs + graceMillis disconnects locally while holding isQuarantined until disconnect completes
+        assertEquals(1, manager.enforceLocalExpirations(bob.expiresAtMs() + 6_000L, 5_000L));
+        assertFalse(manager.isFrozen(bobId));
+        assertTrue(manager.isQuarantined(bobId));
+        manager.onDisconnect(bobId);
+        assertFalse(manager.isQuarantined(bobId));
         assertEquals(1, deniedReasons.size());
     }
 }

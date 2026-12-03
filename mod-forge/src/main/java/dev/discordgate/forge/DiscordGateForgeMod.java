@@ -150,6 +150,9 @@ public final class DiscordGateForgeMod {
                 }
             }
         }
+        if (hasFrozen && tickCounter % 20 == 0) {
+            sessionManager.enforceLocalExpirations(10_000L);
+        }
         if (hasFrozen && tickCounter % 100 == 0) {
             Thread.ofVirtual().name("discordgate-poll-fallback").start(sessionManager::reconcilePendingSessions);
         }

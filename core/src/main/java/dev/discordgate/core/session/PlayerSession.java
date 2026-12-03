@@ -1,5 +1,6 @@
 package dev.discordgate.core.session;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -9,6 +10,7 @@ public final class PlayerSession {
     public enum State {
         FROZEN_UNREGISTERED,
         FROZEN_PENDING_APPROVAL,
+        DENIED_DISCONNECTING,
         AUTHENTICATED
     }
 
@@ -23,6 +25,8 @@ public final class PlayerSession {
     private final String matchCode;
     private final String verifyUrl;
     private final String expiresAt;
+    private final long createdAtMs;
+    private final long expiresAtMs;
 
     private volatile double anchorX;
     private volatile double anchorY;
@@ -52,6 +56,16 @@ public final class PlayerSession {
         this.matchCode = matchCode;
         this.verifyUrl = verifyUrl;
         this.expiresAt = expiresAt;
+        this.createdAtMs = System.currentTimeMillis();
+        long parsedExp;
+        try {
+            parsedExp = (expiresAt != null && !expiresAt.isBlank())
+                    ? Instant.parse(expiresAt).toEpochMilli()
+                    : this.createdAtMs + 90_000L;
+        } catch (Exception ignored) {
+            parsedExp = this.createdAtMs + 90_000L;
+        }
+        this.expiresAtMs = parsedExp;
     }
 
     public UUID connectionSessionId() {
@@ -99,7 +113,12 @@ public final class PlayerSession {
     }
 
     public boolean isQuarantined() {
-        return isFrozen() || awaitingPortalEntry;
+        return isFrozen() || awaitingPortalEntry || state == State.DENIED_DISCONNECTING;
+    }
+
+    public void markDeniedDisconnecting() {
+        this.awaitingPortalEntry = false;
+        this.state = State.DENIED_DISCONNECTING;
     }
 
     public void markAuthenticated() {
@@ -125,6 +144,25 @@ public final class PlayerSession {
 
     public String expiresAt() {
         return expiresAt;
+    }
+
+    public long expiresAtMs() {
+        return expiresAtMs;
+    }
+
+    public boolean isLocallyExpired(long nowMillis, long graceMillis) {
+        return isFrozen() && expiresAtMs > createdAtMs && nowMillis >= expiresAtMs + Math.max(0L, graceMillis);
+    }
+
+    public long remainingSeconds() {
+        long remMs = expiresAtMs - System.currentTimeMillis();
+        return Math.max(0L, (remMs + 999L) / 1000L);
+    }
+
+    public float remainingFraction() {
+        long total = Math.max(1_000L, expiresAtMs - createdAtMs);
+        long rem = Math.max(0L, expiresAtMs - System.currentTimeMillis());
+        return Math.max(0.0f, Math.min(1.0f, (float) rem / (float) total));
     }
 
     public void setAnchor(double x, double y, double z, float yaw, float pitch) {

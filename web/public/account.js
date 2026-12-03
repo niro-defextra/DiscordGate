@@ -85,7 +85,15 @@
         } else {
           const val = document.createElement("span");
           val.className = "account-field-val" + (isMono ? " mono" : "");
-          val.textContent = value;
+          if (label === "Minecraft Username" && window.DGWidgets) {
+            val.classList.add("player-inline");
+            val.appendChild(window.DGWidgets.createPixelHeadSvg(value, 22));
+            const txt = document.createElement("span");
+            txt.textContent = value;
+            val.appendChild(txt);
+          } else {
+            val.textContent = value;
+          }
           item.appendChild(val);
         }
         grid.appendChild(item);

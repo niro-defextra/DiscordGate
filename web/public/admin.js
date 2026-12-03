@@ -101,7 +101,8 @@
     }
 
     window.__dgPublicBaseUrl = data.publicBaseUrl || window.location.origin;
-    renderServers(data.servers || []);
+    const onlineStatusById = new Map((data.onlineServers || []).map((s) => [s.id, s]));
+    renderServers(data.servers || [], onlineStatusById);
     renderRecoveries(data.recoveries || []);
   }
 
@@ -119,7 +120,7 @@
     box.classList.remove("hidden");
   }
 
-  function renderServers(servers) {
+  function renderServers(servers, onlineStatusById = new Map()) {
     const tbody = document.getElementById("admin-servers-body");
     if (!tbody) return;
     tbody.textContent = "";
@@ -145,10 +146,19 @@
       addTd(srv.apiKeyId, "mono");
 
       const tdStatus = document.createElement("td");
+      tdStatus.className = "btn-row";
       const badge = document.createElement("span");
       badge.className = "badge " + (srv.revokedAt ? "badge-denied" : "badge-verified");
       badge.textContent = srv.revokedAt ? "Revoked" : "Active";
       tdStatus.appendChild(badge);
+      const liveInfo = onlineStatusById.get(srv.id);
+      if (liveInfo && !srv.revokedAt) {
+        const liveBadge = document.createElement("span");
+        const isOnline = liveInfo.status === "online";
+        liveBadge.className = "badge " + (isOnline ? "badge-online" : "badge-offline");
+        liveBadge.textContent = isOnline ? "Online (" + liveInfo.onlineCount + ")" : "Offline";
+        tdStatus.appendChild(liveBadge);
+      }
       tr.appendChild(tdStatus);
 
       const tdEffects = document.createElement("td");
@@ -236,7 +246,17 @@
         td.textContent = text;
         tr.appendChild(td);
       };
-      addTd(p.minecraftUsername);
+      const tdUser = document.createElement("td");
+      const userWrap = document.createElement("span");
+      userWrap.className = "player-inline";
+      if (window.DGWidgets) {
+        userWrap.appendChild(window.DGWidgets.createPixelHeadSvg(p.minecraftUsername, 18));
+      }
+      const userName = document.createElement("span");
+      userName.textContent = p.minecraftUsername;
+      userWrap.appendChild(userName);
+      tdUser.appendChild(userWrap);
+      tr.appendChild(tdUser);
       addTd(p.discordUserId, "mono");
 
       const tdStatus = document.createElement("td");
@@ -365,7 +385,21 @@
       };
       const t = formatTimeCell(row.createdAt);
       add(t.text, "mono", t.title);
-      add(row.eventType, "mono");
+      const tdEvt = document.createElement("td");
+      const evBadge = document.createElement("span");
+      const evName = String(row.eventType || "");
+      const evClass =
+        evName.includes("UNAUTHORIZED") || evName.includes("DENIED") || evName.includes("REJECTED") || evName.includes("LOCKED")
+          ? "badge-denied"
+          : evName.includes("RESUMED") || evName.includes("ISSUED")
+            ? "badge-accent"
+            : evName.includes("RECOVERY")
+              ? "badge-warn"
+              : "badge-verified";
+      evBadge.className = "badge mono " + evClass;
+      evBadge.textContent = evName;
+      tdEvt.appendChild(evBadge);
+      tr.appendChild(tdEvt);
       add(row.minecraftUsernameLower || "—");
       add(row.discordUserId || "—", "mono");
       add(formatDetails(row.detailsJson), "mono audit-details-cell", row.detailsJson);

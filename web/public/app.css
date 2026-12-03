@@ -953,6 +953,61 @@ textarea.mono,
   color: var(--ink-secondary);
 }
 
+.pixel-head-svg {
+  flex-shrink: 0;
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+.player-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.otp-countdown-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.otp-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-slot);
+  border: 1px solid var(--border-stone);
+  overflow: hidden;
+  margin-block: 0.55rem 0.85rem;
+}
+
+.otp-progress-fill {
+  height: 100%;
+  background: var(--emerald);
+  transition: width 300ms ease, background-color 300ms ease;
+}
+
+.otp-progress-fill.is-urgent {
+  background: var(--amber);
+}
+
+.live-sync-note {
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--emerald-bright);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.badge-accent {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+}
+
 .empty-cell {
   color: var(--ink-secondary);
 }

@@ -4,6 +4,7 @@ import dev.discordgate.core.config.ModConfig;
 import dev.discordgate.core.session.SessionManager;
 import dev.discordgate.neoforge.DiscordGateLoginContext;
 import dev.discordgate.neoforge.DiscordGateNeoForgeMod;
+import dev.discordgate.neoforge.QuarantineChamberManager;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Optional;
@@ -93,7 +94,8 @@ public abstract class PlayerListMixin {
     @Inject(method = "save", at = @At("HEAD"), cancellable = true)
     private void discordgate$skipSaveWhileFrozen(ServerPlayer player, CallbackInfo ci) {
         SessionManager manager = DiscordGateNeoForgeMod.sessionManager();
-        if (manager != null && manager.isQuarantined(player.getUUID())) {
+        if ((manager != null && manager.isQuarantined(player.getUUID()))
+                || QuarantineChamberManager.isInQuarantineRegion(player.getX(), player.getZ())) {
             ci.cancel();
         }
     }

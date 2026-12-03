@@ -58,6 +58,8 @@ export function renderLayout(opts: LayoutOptions): string {
     .map((src) => `<script src="${escapeHtml(src)}" defer></script>`)
     .join("\n  ");
 
+  const avatarScript = isLanding ? "" : `<script src="/assets/avatar.js" defer></script>\n  `;
+
   const landingMotionScripts = isLanding
     ? `<script src="/assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="/assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
@@ -71,6 +73,15 @@ export function renderLayout(opts: LayoutOptions): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${csrfMeta}
   <title>${escapeHtml(opts.title)} — DiscordGate</title>
+  <meta name="description" content="Server-side Minecraft authentication gate permanently linking one Minecraft username to one Discord account via OAuth2." />
+  <meta name="theme-color" content="#10b981" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DiscordGate" />
+  <meta property="og:title" content="${escapeHtml(opts.title)} — DiscordGate" />
+  <meta property="og:description" content="One Minecraft Name. One Discord Seal. Protect online-mode=false servers with Sky Sanctuary quarantine and Discord OAuth2." />
+  <meta property="og:image" content="/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/assets/banner.jpg" />
   <link rel="stylesheet" href="/assets/vendor/fonts/chakra-petch/600.css" />
   <link rel="stylesheet" href="/assets/vendor/fonts/chakra-petch/700.css" />
   <link rel="stylesheet" href="/assets/vendor/fonts/figtree/400.css" />
@@ -81,7 +92,7 @@ export function renderLayout(opts: LayoutOptions): string {
   <link rel="stylesheet" href="/assets/vendor/fonts/jetbrains-mono/600.css" />
   <link rel="stylesheet" href="/assets/app.css" />
   ${landingMotionScripts}
-  ${pageScripts}
+  ${avatarScript}${pageScripts}
 </head>
 <body class="${isLanding ? "surface-persuade" : "surface-operate"}">
   <div class="site-shell">

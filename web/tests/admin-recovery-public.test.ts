@@ -172,6 +172,15 @@ describe("Phase 3: Public Dashboard, Player Area, Admin Authorization, Server Se
 
     const artRes = await request(app).get("/assets/portal-arch.webp");
     expect(artRes.status).toBe(200);
+
+    const bannerRes = await request(app).get("/assets/banner.jpg");
+    expect(bannerRes.status).toBe(200);
+
+    const avatarRes = await request(app).get("/assets/avatar.js");
+    expect(avatarRes.status).toBe(200);
+
+    expect(landing.text).toContain('property="og:image"');
+    expect(landing.text).toContain("/assets/banner.jpg");
   });
 
   it("enforces admin allowlist, CSRF, and recent Discord re-auth for sensitive admin actions", async () => {

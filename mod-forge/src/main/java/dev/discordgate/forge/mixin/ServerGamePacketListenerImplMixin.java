@@ -3,6 +3,7 @@ package dev.discordgate.forge.mixin;
 import dev.discordgate.core.session.SessionManager;
 import dev.discordgate.forge.DiscordGateForgeMod;
 import dev.discordgate.forge.FreezeController;
+import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
@@ -65,6 +66,7 @@ public abstract class ServerGamePacketListenerImplMixin {
     @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
     private void discordgate$blockPlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
         if (discordgate$isQuarantined()) {
+            this.player.containerMenu.sendAllDataToRemote();
             ci.cancel();
         }
     }
@@ -108,6 +110,7 @@ public abstract class ServerGamePacketListenerImplMixin {
     @Inject(method = "handleSetCarriedItem", at = @At("HEAD"), cancellable = true)
     private void discordgate$blockCarriedItem(ServerboundSetCarriedItemPacket packet, CallbackInfo ci) {
         if (discordgate$isQuarantined()) {
+            this.player.connection.send(new ClientboundSetHeldSlotPacket(0));
             ci.cancel();
         }
     }

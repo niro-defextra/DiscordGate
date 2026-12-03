@@ -44,6 +44,7 @@ public final class SessionManager {
     private final ConcurrentHashMap<UUID, PlayerSession> byConnectionSessionId = new ConcurrentHashMap<>();
     private final Set<String> usedApprovalNonces = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean returnEffectsEnabled = new AtomicBoolean(true);
+    private final AtomicBoolean reconciling = new AtomicBoolean(false);
     private volatile boolean holdQuarantineUntilPortalExit = false;
 
     public SessionManager(
@@ -245,7 +246,10 @@ public final class SessionManager {
         if (session == null || !session.isFrozen()) {
             return;
         }
-        removeSession(session);
+        // Keep session in byPlayerUuid (isQuarantined == true) until disconnect save() finishes!
+        session.markDeniedDisconnecting();
+        byUsernameLower.remove(session.usernameLower(), session);
+        byConnectionSessionId.remove(session.connectionSessionId(), session);
         String msg = switch (String.valueOf(event.reason())) {
             case "expired" -> "DiscordGate login approval expired. Please rejoin.";
             case "too_many_attempts" -> "Too many incorrect match code attempts. Login denied.";
@@ -256,34 +260,68 @@ public final class SessionManager {
     }
 
     public void reconcilePendingSessions() {
-        List<PlayerSession> frozen = byConnectionSessionId.values().stream()
-                .filter(PlayerSession::isFrozen)
-                .toList();
-
-        for (PlayerSession session : frozen) {
-            try {
-                SessionStatus status = backendClient.checkSessionStatus(session.connectionSessionId());
-                if (status.status() == SessionStatus.State.APPROVED && session.isFrozen()) {
-                    onSignedApproval(new SignedApprovalEvent(
-                            session.connectionSessionId().toString(),
-                            status.username(),
-                            status.offlineUuid(),
-                            status.approvedAt(),
-                            status.approvalNonce(),
-                            status.approvalSignature()
-                    ));
-                } else if ((status.status() == SessionStatus.State.DENIED
-                        || status.status() == SessionStatus.State.EXPIRED) && session.isFrozen()) {
-                    onLoginDenied(new LoginDeniedEvent(
-                            session.connectionSessionId().toString(),
-                            session.username(),
-                            status.status() == SessionStatus.State.EXPIRED ? "expired" : "denied"
-                    ));
-                }
-            } catch (Exception e) {
-                logger.accept("Failed to reconcile session " + session.connectionSessionId() + ": " + e.getMessage());
-            }
+        if (!reconciling.compareAndSet(false, true)) {
+            return;
         }
+        try {
+            List<PlayerSession> frozen = byConnectionSessionId.values().stream()
+                    .filter(PlayerSession::isFrozen)
+                    .toList();
+
+            for (PlayerSession session : frozen) {
+                try {
+                    SessionStatus status = backendClient.checkSessionStatus(session.connectionSessionId());
+                    if (status.status() == SessionStatus.State.APPROVED && session.isFrozen()) {
+                        onSignedApproval(new SignedApprovalEvent(
+                                session.connectionSessionId().toString(),
+                                status.username(),
+                                status.offlineUuid(),
+                                status.approvedAt(),
+                                status.approvalNonce(),
+                                status.approvalSignature()
+                        ));
+                    } else if ((status.status() == SessionStatus.State.DENIED
+                            || status.status() == SessionStatus.State.EXPIRED) && session.isFrozen()) {
+                        onLoginDenied(new LoginDeniedEvent(
+                                session.connectionSessionId().toString(),
+                                session.username(),
+                                status.status() == SessionStatus.State.EXPIRED ? "expired" : "denied"
+                        ));
+                    }
+                } catch (Exception e) {
+                    logger.accept("Failed to reconcile session " + session.connectionSessionId() + ": " + e.getMessage());
+                }
+            }
+        } finally {
+            reconciling.set(false);
+        }
+    }
+
+    /**
+     * Fail-closed watchdog: disconnects expired frozen sessions locally even if the backend
+     * is unreachable and never delivered a login_denied event.
+     */
+    public int enforceLocalExpirations(long graceMillis) {
+        return enforceLocalExpirations(System.currentTimeMillis(), graceMillis);
+    }
+
+    public int enforceLocalExpirations(long nowMillis, long graceMillis) {
+        List<PlayerSession> expired = byConnectionSessionId.values().stream()
+                .filter(s -> s.isLocallyExpired(nowMillis, graceMillis))
+                .toList();
+        int count = 0;
+        for (PlayerSession session : expired) {
+            if (!session.isFrozen()) {
+                continue;
+            }
+            // Keep session in byPlayerUuid (isQuarantined == true) until disconnect save() finishes!
+            session.markDeniedDisconnecting();
+            byUsernameLower.remove(session.usernameLower(), session);
+            byConnectionSessionId.remove(session.connectionSessionId(), session);
+            onDenyDisconnect.accept(session, "DiscordGate login approval expired. Please rejoin.");
+            count++;
+        }
+        return count;
     }
 
     public void onDisconnect(UUID playerUuid) {

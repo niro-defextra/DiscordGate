@@ -155,48 +155,108 @@
   const linkedHeading = document.getElementById("verify-linked-heading");
   if (reqContainer) {
     const prefillOtp = reqContainer.getAttribute("data-prefill-otp") || "";
-    async function loadRequests() {
+    const activeCards = new Map();
+    let countdownTimer = null;
+
+    function updateCountdowns() {
+      let anyExpired = false;
+      for (const [id, entry] of activeCards.entries()) {
+        const remMs = Math.max(0, entry.expiresMs - Date.now());
+        const remSec = Math.ceil(remMs / 1000);
+        const pct = Math.max(0, Math.min(100, Math.round((remMs / entry.totalMs) * 100)));
+        entry.timerEl.textContent = remSec > 0 ? "Expires in " + remSec + "s" : "Expired";
+        entry.barEl.style.width = pct + "%";
+        entry.barEl.classList.toggle("is-urgent", remSec <= 20);
+        if (remSec === 0) {
+          anyExpired = true;
+          activeCards.delete(id);
+        }
+      }
+      if (anyExpired) {
+        loadRequests(true);
+      }
+    }
+
+    function renderEmptyState() {
+      if (linkedHeading) linkedHeading.textContent = "Account Already Verified";
+      reqContainer.textContent = "";
+      const p = document.createElement("p");
+      p.className = "page-sub";
+      p.textContent = "You are already verified and no login approval is pending right now.";
+      reqContainer.appendChild(p);
+
+      const syncNote = document.createElement("div");
+      syncNote.className = "live-sync-note";
+      syncNote.textContent = "● Listening for incoming Minecraft login approvals automatically...";
+      reqContainer.appendChild(syncNote);
+
+      const wrap = document.createElement("div");
+      wrap.className = "stack-action";
+      const acctLink = document.createElement("a");
+      acctLink.className = "btn btn-emerald";
+      acctLink.href = "/account";
+      acctLink.textContent = "Go to My Account";
+      wrap.appendChild(acctLink);
+      reqContainer.appendChild(wrap);
+    }
+
+    async function loadRequests(forceRebuild = false) {
       const res = await fetch("/api/v1/web/login-requests");
       const data = await res.json();
       if (!res.ok) {
         reqContainer.textContent = data.message || "Unable to load requests.";
         return;
       }
-      reqContainer.textContent = "";
-      if (!data.requests || data.requests.length === 0) {
-        if (linkedHeading) linkedHeading.textContent = "Account Already Verified";
-        const p = document.createElement("p");
-        p.className = "page-sub";
-        p.textContent = "You are already verified and no login approval is pending right now.";
-        reqContainer.appendChild(p);
 
-        const wrap = document.createElement("div");
-        wrap.style.marginTop = "1rem";
-        const acctLink = document.createElement("a");
-        acctLink.className = "btn btn-emerald";
-        acctLink.href = "/account";
-        acctLink.textContent = "Go to My Account";
-        wrap.appendChild(acctLink);
-        reqContainer.appendChild(wrap);
+      const requests = data.requests || [];
+      const incomingIds = requests.map((r) => r.id).join(",");
+      const currentIds = Array.from(activeCards.keys()).join(",");
+      if (!forceRebuild && requests.length > 0 && incomingIds === currentIds) {
+        updateCountdowns();
         return;
       }
 
+      activeCards.clear();
+      if (requests.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      reqContainer.textContent = "";
       if (linkedHeading) linkedHeading.textContent = "Pending Login Approvals";
-      for (const reqItem of data.requests) {
+      for (const reqItem of requests) {
         const box = document.createElement("div");
         box.className = "stone-panel";
 
+        const headRow = document.createElement("div");
+        headRow.className = "otp-countdown-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "player-inline";
+        if (window.DGWidgets) {
+          titleWrap.appendChild(window.DGWidgets.createPixelHeadSvg(reqItem.minecraftUsername, 22));
+        }
         const title = document.createElement("h3");
         title.textContent = reqItem.minecraftUsername + " @ " + reqItem.serverName;
-        box.appendChild(title);
+        titleWrap.appendChild(title);
+        headRow.appendChild(titleWrap);
 
-        const meta = document.createElement("p");
-        meta.className = "page-sub";
-        meta.style.marginBlock = "0.35rem 0.75rem";
-        const expSec = Math.max(0, Math.round((new Date(reqItem.expiresAt).getTime() - Date.now()) / 1000));
-        meta.textContent =
-          "Requested: " + new Date(reqItem.createdAt).toLocaleTimeString() + " (expires in ~" + expSec + "s)";
-        box.appendChild(meta);
+        const createdMs = new Date(reqItem.createdAt).getTime();
+        const expiresMs = new Date(reqItem.expiresAt).getTime();
+        const totalMs = Math.max(10_000, expiresMs - createdMs);
+        const timerBadge = document.createElement("span");
+        timerBadge.className = "mono badge badge-warn";
+        headRow.appendChild(timerBadge);
+        box.appendChild(headRow);
+
+        const track = document.createElement("div");
+        track.className = "otp-progress-track";
+        const barFill = document.createElement("div");
+        barFill.className = "otp-progress-fill";
+        track.appendChild(barFill);
+        box.appendChild(track);
+
+        activeCards.set(reqItem.id, { expiresMs, totalMs, timerEl: timerBadge, barEl: barFill });
 
         const input = document.createElement("input");
         input.type = "text";
@@ -216,8 +276,7 @@
         box.appendChild(input);
 
         const row = document.createElement("div");
-        row.className = "btn-row";
-        row.style.marginTop = "0.85rem";
+        row.className = "btn-row stack-sm";
 
         const approveBtn = document.createElement("button");
         approveBtn.className = "btn btn-emerald";
@@ -237,12 +296,12 @@
             const body = await r.json();
             if (!r.ok) {
               showError(body.message || "Approval failed.");
-              loadRequests();
+              loadRequests(true);
               return;
             }
             successPanel.textContent = "Approved! " + body.minecraftUsername + " is now verified. Walk through the Obsidian Portal to enter the world.";
             successPanel.classList.remove("hidden");
-            loadRequests();
+            loadRequests(true);
           } finally {
             approveBtn.disabled = false;
             approveBtn.textContent = "Approve";
@@ -261,7 +320,15 @@
         box.appendChild(row);
         reqContainer.appendChild(box);
       }
+      updateCountdowns();
     }
-    loadRequests();
+
+    loadRequests(true);
+    countdownTimer = setInterval(updateCountdowns, 1000);
+    setInterval(() => {
+      if (!document.hidden) {
+        loadRequests(false);
+      }
+    }, 2500);
   }
 })();
